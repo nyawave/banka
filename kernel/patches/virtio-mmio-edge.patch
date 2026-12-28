@@ -1,0 +1,33 @@
+virtio-mmio: do not read and acknowledge the interrupt status on banka
+
+banka gives every device an edge-triggered line of its own, and never changes the
+configuration of a running device. The status register therefore always says the same, and
+asking for it costs two exits to user space per interrupt, which is more than everything else
+that an interrupt needs. The vendor ID tells who is on the other side.
+
+--- a/drivers/virtio/virtio_mmio.c
++++ b/drivers/virtio/virtio_mmio.c
+@@ -284,6 +284,8 @@ static bool vm_notify_with_data(struct virtqueue *vq)
+ 	return true;
+ }
+ 
++#define VIRTIO_MMIO_VENDOR_BANKA 0x616b6e62 /* "bnka" */
++
+ /* Notify all virtqueues on an interrupt. */
+ static irqreturn_t vm_interrupt(int irq, void *opaque)
+ {
+@@ -293,8 +295,12 @@ static irqreturn_t vm_interrupt(int irq, void *opaque)
+ 	irqreturn_t ret = IRQ_NONE;
+ 
+ 	/* Read and acknowledge interrupts */
+-	status = readl(vm_dev->base + VIRTIO_MMIO_INTERRUPT_STATUS);
+-	writel(status, vm_dev->base + VIRTIO_MMIO_INTERRUPT_ACK);
++	if (vm_dev->vdev.id.vendor == VIRTIO_MMIO_VENDOR_BANKA) {
++		status = VIRTIO_MMIO_INT_VRING;
++	} else {
++		status = readl(vm_dev->base + VIRTIO_MMIO_INTERRUPT_STATUS);
++		writel(status, vm_dev->base + VIRTIO_MMIO_INTERRUPT_ACK);
++	}
+ 
+ 	if (unlikely(status & VIRTIO_MMIO_INT_CONFIG)) {
+ 		virtio_config_changed(&vm_dev->vdev);

@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      BANKA_KERNEL_CACHE: ${{ github.workspace }}/cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy flex bison libelf-dev bc musl-tools zstd
+          kernel/build.sh dist
+      - run: |
+          mkdir licenses source
+          cp cache/linux-*.tar.xz source/
+          tar -xf source/linux-*.tar.xz --strip-components=3 -C licenses --wildcards '*/LICENSES/preferred/GPL-2.0'
+          mv licenses/GPL-2.0 licenses/linux-GPL-2.0.txt
+          cp /usr/share/doc/musl-dev/copyright licenses/musl.txt
+          cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" licenses/rust.html
+          scripts/licenses.py x86_64-unknown-linux-musl x86_64-pc-windows-msvc >licenses/libraries.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: licenses, path: licenses }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: banka-kernel-source, path: source, compression-level: 0 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: kernel, path: dist/vmlinux.zst, compression-level: 0 }
+      - run: cargo build --locked --release -p banka --target x86_64-unknown-linux-musl
+        env:
+          BANKA_EMBED_KERNEL: dist/vmlinux.zst
+      - run: |
+          mkdir out && cp -R target/x86_64-unknown-linux-musl/release/banka README.md LICENSE licenses out/
+          tar -C out -czf banka-x86_64-linux.tar.gz banka README.md LICENSE licenses
+          sha256sum banka-x86_64-linux.tar.gz >banka-x86_64-linux.tar.gz.sha256
+          sudo chmod 666 /dev/kvm
+          out/banka doctor
+          scripts/e2e.sh out/banka create identity visibility network
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: banka-x86_64-linux, path: banka-x86_64-linux.tar.gz* }
+
+  windows:
+    needs: linux
+    runs-on: windows-2022
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: kernel, path: dist }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: licenses, path: licenses }
+      # Runs without the Visual C++ redistributable.
+      - run: cargo build --locked --release -p banka
+        env:
+          BANKA_EMBED_KERNEL: dist/vmlinux.zst
+          RUSTFLAGS: -C target-feature=+crt-static
+      - run: |
+          mkdir out && cp -R target/release/banka.exe README.md LICENSE licenses out/
+          (cd out && 7z a -bso0 ../banka-x86_64-windows.zip .)
+          sha256sum banka-x86_64-windows.zip >banka-x86_64-windows.zip.sha256
+      # Before anything from elsewhere runs that could tamper with it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: banka-x86_64-windows, path: banka-x86_64-windows.zip* }
+      - run: |
+          out/banka doctor
+          pip install -q pywinpty
+          scripts/e2e.sh out/banka.exe create identity visibility network
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: banka-*, path: out, merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes out/*
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,61 @@
+[package]
+name = "banka"
+description = "microVM sandboxes for coding agents: isolated, fast, and only seeing the files you allow"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+banka-fs.workspace = true
+banka-image.workspace = true
+banka-net.workspace = true
+banka-os = { workspace = true, features = ["tokio"] }
+banka-proto.workspace = true
+banka-vmm.workspace = true
+base64 = "0.23"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+clap_complete = "4"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+http = "1"
+ignore = "0.4"
+ring = "0.17"
+serde.workspace = true
+serde_json.workspace = true
+tar = { version = "0.4", default-features = false }
+tokio.workspace = true
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "env-filter"] }
+zstd = { version = "0.14", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+landlock = "0.4"
+libc.workspace = true
+seccompiler = "0.5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+banka-init = { path = "../banka-init" }
+
+[lints]
+workspace = true

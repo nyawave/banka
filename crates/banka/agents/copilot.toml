@@ -1,0 +1,16 @@
+description = "GitHub Copilot CLI"
+command = ["copilot"]
+unattended = ["--allow-all"]
+setup = "npm install -g --prefix ~/.local @github/copilot"
+login = ["copilot", "login"]
+secrets = ["copilot"]
+chats = ["~/.copilot/session-state"]
+notes = "~/.copilot/copilot-instructions.md"
+
+[env]
+COPILOT_AUTO_UPDATE = "false"
+
+[[files]]
+path = "~/.copilot/config.json"
+action = "merge_json"
+content = '{"trustedFolders": ["${WORKSPACE}"]}'

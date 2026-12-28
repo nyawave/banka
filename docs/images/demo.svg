@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 375" width="760" height="375" role="img" aria-label="banka hides .env and blocks the local network, even for root in the sandbox">
+<style>text{font:15px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;white-space:pre}.p{fill:#868d98}.c{fill:#ffffff}.d{fill:#b9bfc8}.r{fill:#e9a79c}.g{fill:#dcc68a}</style>
+<rect x=".5" y=".5" width="759" height="374" rx="10" fill="#16181d" stroke="#343941"/>
+<path d="M.5 36.5h759" stroke="#343941"/>
+<g fill="#4b515b"><circle cx="22" cy="18.500" r="5.500"/><circle cx="41" cy="18.500" r="5.500"/><circle cx="60" cy="18.500" r="5.500"/></g>
+<text x="24" y="66" xml:space="preserve"><tspan class="p">~/shop $ </tspan><tspan class="c">banka files</tspan></text>
+<text x="24" y="89" xml:space="preserve"><tspan class="d">~/shop: 5 files visible</tspan></text>
+<text x="24" y="112" xml:space="preserve"><tspan class="r">  hidden     </tspan><tspan class="d">.env</tspan></text>
+<text x="24" y="135" xml:space="preserve"><tspan class="r">  hidden     </tspan><tspan class="d">infra/</tspan></text>
+<text x="24" y="158" xml:space="preserve"><tspan class="g">  read-only  </tspan><tspan class="d">.bankaignore</tspan></text>
+<text x="24" y="181" xml:space="preserve"><tspan class="g">  read-only  </tspan><tspan class="d">.git/config</tspan></text>
+<text x="24" y="204" xml:space="preserve"><tspan class="g">  read-only  </tspan><tspan class="d">.git/hooks/</tspan></text>
+<text x="24" y="250" xml:space="preserve"><tspan class="p">~/shop $ </tspan><tspan class="c">banka exec shop-claude -- sudo cat .env</tspan></text>
+<text x="24" y="273" xml:space="preserve"><tspan class="d">cat: .env: No such file or directory</tspan></text>
+<text x="24" y="319" xml:space="preserve"><tspan class="p">~/shop $ </tspan><tspan class="c">banka exec shop-claude -- curl http://192.168.1.1</tspan></text>
+<text x="24" y="342" xml:space="preserve"><tspan class="d">Blocked by the banka network policy: 192.168.1.1:80.</tspan></text>
+</svg>

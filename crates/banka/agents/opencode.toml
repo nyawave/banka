@@ -1,0 +1,13 @@
+description = "opencode"
+command = ["opencode"]
+setup = "curl -fsSL https://opencode.ai/install | bash && mkdir -p ~/.local/bin && ln -sf ~/.opencode/bin/opencode ~/.local/bin/opencode"
+login = ["opencode", "auth", "login"]
+secrets = ["anthropic", "openai", "gemini", "openrouter"]
+chats = ["~/.local/share/opencode"]
+notes = "~/.config/opencode/AGENTS.md"
+
+[env]
+OPENCODE_DISABLE_AUTOUPDATE = "1"
+
+[unattended_env]
+OPENCODE_PERMISSION = '{"*":"allow"}'

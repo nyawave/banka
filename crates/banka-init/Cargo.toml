@@ -1,0 +1,19 @@
+[package]
+name = "banka-init"
+description = "PID 1 of banka sandboxes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+banka-proto.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tar = { version = "0.4", default-features = false }
+
+[lints]
+workspace = true

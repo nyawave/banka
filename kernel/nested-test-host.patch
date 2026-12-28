@@ -1,0 +1,15 @@
+QEMU's software SVM leaves the type bits of EXITINTINFO set when no event was being
+delivered and clears only the valid bit. KVM looks at the type alone and gives up on
+emulating MMIO. Real CPUs do not do this. For scripts/nested-test.sh only.
+
+--- a/arch/x86/kvm/svm/svm.c
++++ b/arch/x86/kvm/svm/svm.c
+@@ -4943,7 +4943,7 @@ static int svm_check_emulate_instruction(struct kvm_vcpu *vcpu, int emul_type,
+ 	u64 error_code;
+ 
+ 	/* Check that emulation is possible during event vectoring */
+-	if ((svm->vmcb->control.exit_int_info & SVM_EXITINTINFO_TYPE_MASK) &&
++	if ((svm->vmcb->control.exit_int_info & SVM_EXITINTINFO_VALID) &&
+ 	    !kvm_can_emulate_event_vectoring(emul_type))
+ 		return X86EMUL_UNHANDLEABLE_VECTORING;
+ 

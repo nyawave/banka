@@ -1,0 +1,59 @@
+[package]
+name = "banka-net"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Host-side userspace network gateway for a banka microVM"
+
+[dependencies]
+banka-os.workspace = true
+base64 = "0.23"
+bytes.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["std", "async-await-macro"] }
+getrandom = { version = "0.4", features = ["std"] }
+http = "1"
+http-body = "1"
+hyper = { version = "1", features = ["client", "http1", "server"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+lru = "0.19"
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring", "x509-parser"] }
+rustls.workspace = true
+rustls-native-certs.workspace = true
+send_wrapper = "0.6"
+serde.workspace = true
+smoltcp = { version = "0.14", default-features = false, features = ["std", "async", "medium-ip", "proto-ipv4", "socket-tcp"] }
+socket2 = { version = "0.6", features = ["all"] }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls = { version = "0.26", default-features = false, features = ["logging", "ring", "tls12"] }
+tracing.workspace = true
+webpki-roots.workspace = true
+x509-parser = "0.18"
+zeroize = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+webpki-root-certs.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_Dns",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+serde_json.workspace = true
+smoltcp = { version = "0.14", default-features = false, features = ["socket-udp"] }
+tempfile = "3"
+tokio = { workspace = true, features = ["fs", "test-util"] }
+
+[lints]
+workspace = true

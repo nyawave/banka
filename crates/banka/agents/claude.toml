@@ -1,0 +1,22 @@
+description = "Claude Code"
+command = ["claude"]
+unattended = ["--dangerously-skip-permissions"]
+setup = "curl -fsSL https://claude.ai/install.sh | bash -s stable"
+login = ["claude", "auth", "login"]
+credentials = ["claude"]
+secrets = ["anthropic"]
+chats = ["~/.claude/projects", "~/.claude/file-history", "~/.claude/plans"]
+notes = "/etc/claude-code/CLAUDE.md"
+
+[env]
+DISABLE_AUTOUPDATER = "1"
+
+[[files]]
+path = "~/.claude/settings.json"
+action = "merge_json"
+content = '{"skipDangerousModePermissionPrompt": true}'
+
+[[files]]
+path = "~/.claude.json"
+action = "merge_json"
+content = '{"hasCompletedOnboarding": true, "projects": {"${WORKSPACE}": {"hasTrustDialogAccepted": true}}}'

@@ -1,0 +1,17 @@
+description = "Antigravity CLI"
+# Without this setting it ignores the key, and with it, it ignores the Google account.
+command = ["sh", "-c", 'exec agy ${GEMINI_API_KEY:+--settings "{\"modelProvider\":\"gemini\"}"} "$@"', "agy"]
+unattended = ["--dangerously-skip-permissions"]
+setup = "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+login = ["agy", "login", "--no-browser"]
+secrets = ["gemini"]
+chats = ["~/.gemini/antigravity-cli/conversations", "~/.gemini/antigravity-cli/brain"]
+notes = "~/.gemini/AGENTS.md"
+
+[env]
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+[[files]]
+path = "~/.gemini/antigravity-cli/settings.json"
+action = "merge_json"
+content = '{"trustedWorkspaces": ["${WORKSPACE}"]}'

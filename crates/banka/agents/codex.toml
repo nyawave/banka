@@ -1,0 +1,20 @@
+description = "OpenAI Codex CLI"
+command = ["codex"]
+unattended = ["--dangerously-bypass-approvals-and-sandbox"]
+setup = "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh"
+login = ["codex", "login", "--device-auth"]
+credentials = ["codex"]
+secrets = ["openai"]
+chats = ["~/.codex/sessions", "~/.codex/archived_sessions"]
+notes = "~/.codex/AGENTS.md"
+
+[[files]]
+path = "~/.codex/config.toml"
+action = "create"
+content = '''
+check_for_update_on_startup = false
+cli_auth_credentials_store = "file"
+
+[projects."${WORKSPACE}"]
+trust_level = "trusted"
+'''

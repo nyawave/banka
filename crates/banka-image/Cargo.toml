@@ -1,0 +1,36 @@
+[package]
+name = "banka-image"
+description = "OCI registry client, EROFS and ext4 image writers and the image store used by banka"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+banka-os.workspace = true
+base64 = { version = "0.23", default-features = false, features = ["std"] }
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+ring = "0.17"
+rustls.workspace = true
+rustls-native-certs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "socks-proxy"] }
+zstd = { version = "0.14", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+webpki-root-certs.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
