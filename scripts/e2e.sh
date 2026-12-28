@@ -266,10 +266,10 @@ test_terminal() {
     contains "40 120" "$out"
     contains "next: 30 100" "$out"
     contains interrupted "$out"
+    [ ! $windows ] || contains "colors: truecolor" "$out"
     out=$(terminal --timeout 30 -- "$banka" run shell --name box -- sh -c 'curl -sm 10 https://www.iana.org; true')
     contains "has blocked: www.iana.org" "$out"
     contains "banka network box allow" "$out"
-    [ ! $windows ] || contains "colors: truecolor" "$out"
 }
 
 test_persistence() {
