@@ -2,7 +2,7 @@ use std::fs::{self, File};
 use std::io;
 use std::path::Path;
 
-use crate::{FileExt, OpenOptionsExt, identity, try_lock};
+use crate::{FileExt, OpenOptionsExt, identity, patiently, try_lock};
 
 /// Whoever holds it may delete the file; locking therefore makes sure that the locked file is still the one
 /// with that name.
@@ -21,14 +21,18 @@ impl FileLock {
     fn lock(path: &Path, exclusive: bool, wait: bool) -> io::Result<Option<Self>> {
         loop {
             let mut open = File::options();
-            let f = open.read(true).write(true).create(true).truncate(false).private().open(path)?;
+            open.read(true).write(true).create(true).truncate(false).private();
+            // Windows denies access to a file that is just being deleted.
+            let f = patiently(|| open.open(path))?;
             if !try_lock(&f, exclusive, wait)? {
                 return Ok(None);
             }
             match File::open(path) {
                 Ok(now) if identity(&now)? == identity(&f)? => return Ok(Some(Self(f))),
                 Ok(_) => {}
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                // As above. It may stay like that until we close it, too. If access is denied for another
+                // reason, we fail to open it next time.
+                Err(e) if matches!(e.kind(), io::ErrorKind::NotFound | io::ErrorKind::PermissionDenied) => {}
                 Err(e) => return Err(e),
             }
         }
@@ -46,6 +50,7 @@ impl FileLock {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::thread;
     use std::time::Duration;
 
@@ -76,5 +81,25 @@ mod tests {
             drop(second);
         });
         assert!(lock(true, true).is_some());
+    }
+
+    #[test]
+    fn removing_does_not_disturb_others() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("lock");
+        let held = AtomicBool::new(false);
+        thread::scope(|s| {
+            for i in 0..8 {
+                let (path, held) = (&path, &held);
+                s.spawn(move || {
+                    for _ in 0..300 {
+                        let Some(lock) = FileLock::lock(path, true, i % 2 == 0).unwrap() else { continue };
+                        assert!(!held.swap(true, Ordering::SeqCst), "two have the lock");
+                        held.store(false, Ordering::SeqCst);
+                        lock.remove(path).unwrap();
+                    }
+                });
+            }
+        });
     }
 }
